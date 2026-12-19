@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ক্রেডিট অ্যাপ</title>
+<style>
+:root{--bg:#f5f6f8;--card:#fff;--tx:#1a1d23;--mu:#6b7280;--pr:#0f766e;--prt:#fff;--bd:#e3e6ea;--ok:#15803d;--er:#b91c1c;--wa:#b45309;--bk:#e2136e}
+@media (prefers-color-scheme:dark){:root{--bg:#111418;--card:#1b2027;--tx:#eef0f3;--mu:#9aa3af;--pr:#2dd4bf;--prt:#06201d;--bd:#2b323b;--ok:#4ade80;--er:#f87171;--wa:#fbbf24;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,"Noto Sans Bengali","Segoe UI",sans-serif;line-height:1.5}
+.wrap{max-width:480px;margin:0 auto;padding:16px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:16px;margin-bottom:14px}
+h1{font-size:20px;margin:8px 0 4px}h2{font-size:16px;margin:0 0 10px}
+.mu{color:var(--mu);font-size:13px}
+label{display:block;font-size:13px;color:var(--mu);margin:10px 0 4px}
+input,select{width:100%;padding:12px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);font-size:16px}
+button{width:100%;margin-top:14px;padding:13px;border:0;border-radius:10px;background:var(--pr);color:var(--prt);font-size:16px;font-weight:600;cursor:pointer}
+button:disabled{opacity:.6}
+button.ghost{background:transparent;color:var(--mu);border:1px solid var(--bd);margin-top:8px}
+button.sm{width:auto;margin:0;padding:8px 12px;font-size:14px}
+button.no{background:transparent;color:var(--er);border:1px solid var(--er)}
+.bal{background:var(--pr);color:var(--prt);border-radius:14px;padding:20px;margin-bottom:14px}
+.bal b{display:block;font-size:34px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.top button{width:auto;margin:0;padding:8px 14px;font-size:14px}
+.tabs{display:flex;gap:6px;margin:10px 0 14px;overflow-x:auto}
+.tabs button{margin:0;padding:10px 8px;font-size:14px;background:var(--card);color:var(--mu);border:1px solid var(--bd);white-space:nowrap;flex:1}
+.tabs button.on{background:var(--pr);color:var(--prt);border-color:var(--pr)}
+.it{display:flex;justify-content:space-between;gap:10px;padding:11px 0;border-top:1px solid var(--bd)}
+.it:first-of-type{border-top:0}
+.pill{font-size:12px;padding:2px 8px;border-radius:99px;border:1px solid currentColor;white-space:nowrap;height:fit-content}
+.p{color:var(--wa)}.a{color:var(--ok)}.r{color:var(--er)}
+.msg{margin-top:10px;font-size:14px;min-height:20px}
+.msg.e{color:var(--er)}.msg.s{color:var(--ok)}
+.hint{font-size:12px;color:var(--mu);margin-top:12px;line-height:1.7}
+.bk{border:1px dashed var(--bk);border-radius:12px;padding:14px;text-align:center;margin-bottom:6px}
+.bk b{display:block;font-size:24px;letter-spacing:1px;color:var(--bk)}
+.acts{display:flex;gap:8px;margin-top:8px;align-items:center}
+.acts input{width:90px;padding:8px}
+.two{display:flex;gap:8px}
+.wrap.wide{max-width:1100px}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.stat{background:var(--bg);border:1px solid var(--bd);border-radius:12px;padding:12px}
+.stat .l{font-size:13px;color:var(--mu)}.stat b{display:block;font-size:24px;color:var(--pr)}
+.rw{display:grid;grid-template-columns:1.3fr 1.2fr .8fr .9fr 2fr;gap:10px;align-items:center;padding:12px 0;border-top:1px solid var(--bd)}
+.rw.hd{font-size:13px;color:var(--mu);border-top:0}
+.rw .pn{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.rw .pn input{width:84px;padding:8px}
+.rw .lb{display:none;font-size:12px;color:var(--mu)}
+.flt{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.flt select,.flt input{flex:1;min-width:130px}
+@media(min-width:760px){.stats{grid-template-columns:repeat(3,1fr)}.dgrid{display:grid;grid-template-columns:2fr 1fr;gap:14px}}
+@media(max-width:759px){.rw{grid-template-columns:1fr 1fr}.rw.hd{display:none}.rw .lb{display:block}.rw .pn{grid-column:1/-1}}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"><div class="mu">লোড হচ্ছে...</div></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+var SB_URL="https://jlxhykrhsvdwxkjxbwrl.supabase.co";
+var SB_KEY="sb_publishable_qwtVDDsWoEy1G1ZUAgVvXQ_n02trzQl";
+var OWNER_BKASH="01XXXXXXXXX"; /* এখানে আপনার আসল বিকাশ নাম্বার বসান */
+var DOMAIN="@credit.app";
+var sb=supabase.createClient(SB_URL,SB_KEY);
+var app=document.getElementById("app");
+var me=null,tab="home",msg={t:"",c:""},D={profiles:[],buys:[],sends:[]},hf={u:"",d:"all"},busy=false,timer=null;
+
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function bn(n){return Number(n).toLocaleString("bn-BD")}
+function bd(s){return String(s).replace(/\d/g,function(d){return "০১২৩৪৫৬৭৮৯"[d]})}
+function dt(t){return new Date(t).toLocaleString("bn-BD",{day:"numeric",month:"short",hour:"numeric",minute:"2-digit"})}
+function val(id){var e=document.getElementById(id);return e?e.value.trim():""}
+function setMsg(t,c){msg={t:t,c:c};render()}
+function msgHtml(){return '<div class="msg '+msg.c+'">'+esc(msg.t)+'</div>'}
+function go(t){tab=t;msg={t:"",c:""};render()}
+var ST={pending:["অপেক্ষমাণ","p"],approved:["অনুমোদিত","a"],rejected:["বাতিল","r"]};
+function pill(s,done){return '<span class="pill '+ST[s][1]+'">'+(done&&s==="approved"?"সম্পন্ন":ST[s][0])+'</span>'}
+function pname(id){var p=D.profiles.filter(function(x){return x.id===id})[0];return p?p.name+(p.name!==p.cust_id?" ("+p.cust_id+")":""):"?"}
+function errText(e,ctx){
+ if(!e)return "";
+ if(e.code==="23505")return "এই TrxID আগেই ব্যবহার হয়েছে";
+ if(e.code==="42501")return ctx==="send"?"পিন ঠিক নয়, অথবা ক্রেডিট যথেষ্ট নয়":"অনুমতি নেই বা আপনার অ্যাকাউন্ট বন্ধ";
+ if(/not pending/.test(e.message))return "এই রিকোয়েস্ট আগেই প্রক্রিয়া হয়েছে";
+ if(/bad pin/.test(e.message))return "পিন অবশ্যই ৪ সংখ্যার হতে হবে";
+ if(/check constraint/.test(e.message)&&/balance/.test(e.message))return "কাস্টমারের ক্রেডিট যথেষ্ট নয়";
+ return "সমস্যা হয়েছে: "+e.message;
+}
+
+async function init(){
+ var r=await sb.auth.getSession();
+ if(r.data.session){await afterLogin(r.data.session.user)}else{render()}
+}
+async function afterLogin(user){
+ var p=await sb.from("profiles").select("*").eq("id",user.id).single();
+ if(p.error||!p.data){await sb.auth.signOut();me=null;msg={t:"অ্যাকাউন্ট পাওয়া যায়নি",c:"e"};return render()}
+ if(p.data.blocked){await sb.auth.signOut();me=null;msg={t:"আপনার অ্যাকাউন্ট বন্ধ আছে। অ্যাডমিনের সাথে যোগাযোগ করুন",c:"e"};return render()}
+ me=p.data;tab=me.is_admin?"reqs":"home";msg={t:"",c:""};
+ await load();
+ if(timer)clearInterval(timer);
+ timer=setInterval(function(){if(me&&!busy&&!document.activeElement.matches("input,select"))load()},20000);
+}
+async function load(){
+ if(!me)return;
+ var rs=await Promise.all([
+  sb.from("profiles").select("*").order("cust_id"),
+  sb.from("buy_requests").select("*").order("created_at",{ascending:false}),
+  sb.from("send_requests").select("*").order("created_at",{ascending:false}),
+  sb.from("adjustments").select("*").order("created_at",{ascending:false})
+ ]);
+ D.profiles=rs[0].data||[];D.buys=rs[1].data||[];D.sends=rs[2].data||[];D.adj=(rs[3]&&rs[3].data)||[];
+ var m=D.profiles.filter(function(x){return x.id===me.id})[0];if(m)me=m;
+ render();
+}
+async function login(){
+ var id=val("id").toUpperCase(),pw=document.getElementById("pw").value;
+ if(!id||!pw)return setMsg("আইডি ও পাসওয়ার্ড দিন","e");
+ busy=true;
+ var r=await sb.auth.signInWithPassword({email:id.toLowerCase()+DOMAIN,password:pw});
+ busy=false;
+ if(r.error)return setMsg((r.error.status===400?"আইডি বা পাসওয়ার্ড ঠিক নয়":"সমস্যা")+" ["+(r.error.status||"")+" "+r.error.message+"]","e");
+ await afterLogin(r.data.user);
+}
+async function logout(){await sb.auth.signOut();me=null;D={profiles:[],buys:[],sends:[]};msg={t:"",c:""};if(timer)clearInterval(timer);render()}
+
+async function buy(){
+ var amt=parseInt(val("amt"),10),bk=val("bk"),trx=val("trx").toUpperCase();
+ if(!(amt>0))return setMsg("কত টাকার ক্রেডিট নিতে চান লিখুন","e");
+ if(!/^01\d{9}$/.test(bk))return setMsg("আপনার বিকাশ নাম্বার ১১ সংখ্যার হতে হবে (01 দিয়ে শুরু)","e");
+ if(!/^[A-Z0-9]{8,12}$/.test(trx))return setMsg("TrxID ঠিক নয় (৮–১২ অক্ষর/সংখ্যা)","e");
+ busy=true;
+ var r=await sb.from("buy_requests").insert({user_id:me.id,amount:amt,bkash:bk,trx:trx});
+ busy=false;
+ if(r.error)return setMsg(errText(r.error,"buy"),"e");
+ tab="hist";await load();setMsg("রিকোয়েস্ট পাঠানো হয়েছে। অ্যাডমিন যাচাই করলে ক্রেডিট যোগ হবে","s");
+}
+async function sendReq(){
+ var to=val("sto"),amt=parseInt(val("samt"),10),pin=val("spin");
+ if(!/^01\d{9}$/.test(to))return setMsg("যে নাম্বারে টাকা পাঠাতে চান সেটা ১১ সংখ্যার হতে হবে (01 দিয়ে শুরু)","e");
+ if(!(amt>0))return setMsg("টাকার পরিমাণ লিখুন","e");
+ if(!/^\d{4}$/.test(pin))return setMsg("৪ সংখ্যার পিন দিন","e");
+ busy=true;
+ var r=await sb.from("send_requests").insert({user_id:me.id,to_number:to,amount:amt,pin:pin});
+ busy=false;
+ if(r.error)return setMsg(errText(r.error,"send"),"e");
+ await load();setMsg("রিকোয়েস্ট পাঠানো হয়েছে। কনফার্ম মেসেজ পেলে ক্রেডিট থেকে টাকা কাটা হবে","s");
+}
+async function rpc(name,args,okMsg){
+ busy=true;
+ var r=await sb.rpc(name,args);
+ busy=false;
+ if(r.error){await load();return setMsg(errText(r.error),"e")}
+ await load();setMsg(okMsg,"s");
+}
+function approveBuy(id){var p=val("p"+id);rpc("approve_buy",{p_id:id,p_pin:p},"অনুমোদন হয়েছে, ক্রেডিট যোগ হয়েছে")}
+function rejectBuy(id){rpc("reject_buy",{p_id:id},"রিকোয়েস্ট বাতিল করা হয়েছে")}
+function changePin(id){var p=val("p"+id);rpc("set_pin",{p_id:id,p_pin:p},"পিন বদলানো হয়েছে")}
+function confirmSend(id){rpc("confirm_send",{p_id:id},"কনফার্ম হয়েছে, ক্রেডিট থেকে টাকা কাটা হয়েছে")}
+function rejectSend(id){rpc("reject_send",{p_id:id},"রিকোয়েস্ট বাতিল করা হয়েছে")}
+function toggleBlock(uid,b){rpc("set_blocked",{p_uid:uid,p_blocked:b},b?"অ্যাকাউন্ট বন্ধ করা হয়েছে":"অ্যাকাউন্ট চালু করা হয়েছে")}
+function adjust(uid,sign){
+ var amt=parseInt(val("a"+uid),10);
+ if(!(amt>0))return setMsg("পরিমাণ লিখুন","e");
+ rpc("adjust_credit",{p_uid:uid,p_amount:sign*amt,p_note:val("t"+uid)},sign>0?"ক্রেডিট যোগ হয়েছে":"ক্রেডিট কমানো হয়েছে");
+}
+function rename(uid){var n=val("n"+uid);if(!n)return setMsg("নাম লিখুন","e");rpc("set_name",{p_uid:uid,p_name:n},"নাম বদলানো হয়েছে")}
+function setF(){hf.u=val("fu");hf.d=val("fd");render()}
+function rnd(){return String(Math.floor(1000+Math.random()*9000))}
+
+function tabs(list){return '<div class="tabs">'+list.map(function(x){return '<button class="'+(tab===x[0]?"on":"")+'" onclick="go(\''+x[0]+'\')">'+x[1]+'</button>'}).join("")+'</div>'}
+function adjItems(){return (D.adj||[]).filter(function(a){return a.user_id===me.id}).map(function(a){return '<div class="it"><div><b style="color:var(--'+(a.amount>0?'ok':'er')+')">'+(a.amount>0?'+':'−')+bn(Math.abs(a.amount))+' ক্রেডিট</b><div class="mu">অ্যাডমিন '+(a.amount>0?'যোগ':'বিয়োগ')+(a.note?' · '+esc(a.note):'')+'<br>'+dt(a.created_at)+'</div></div></div>'}).join("")}
+var rf={s:"all",q:"",n:10};
+function setRf(){rf.s=val("rs");rf.q=val("rq").toLowerCase();rf.n=10;render()}
+function moreRf(){rf.n+=10;render()}
+function dash(){
+ var cs=D.profiles.filter(function(p){return !p.is_admin});
+ var ap=D.buys.filter(function(r){return r.status==="approved"});
+ var tb=0,ts=0,tbal=0,td=0,today=new Date().setHours(0,0,0,0);
+ ap.forEach(function(r){tb+=r.amount;if(new Date(r.created_at).getTime()>=today)td+=r.amount});
+ D.sends.forEach(function(x){if(x.status==="approved")ts+=x.amount});
+ cs.forEach(function(p){tbal+=p.balance});
+ var pend=D.buys.filter(function(r){return r.status==="pending"}).length;
+ var st=[["কাস্টমার",bn(cs.length)],["অপেক্ষমাণ রিকোয়েস্ট",bn(pend)],["মোট বাকি ক্রেডিট",bn(tbal)],["মোট কেনা",bn(tb)],["মোট পাঠানো",bn(ts)],["আজকের কেনা",bn(td)]];
+ var top={};ap.forEach(function(r){top[r.user_id]=(top[r.user_id]||0)+r.amount});
+ var tl=Object.keys(top).sort(function(a,b){return top[b]-top[a]}).slice(0,5);
+ var h='<div class="dgrid"><div class="card"><h2>পারফরম্যান্স ওভারভিউ</h2><div class="stats">'+st.map(function(x){return '<div class="stat"><span class="l">'+x[0]+'</span><b>'+x[1]+'</b></div>'}).join("")+'</div></div>'+
+ '<div class="card"><h2>টপ কাস্টমার</h2>'+(tl.length?tl.map(function(id){return '<div class="it"><span>'+esc(pname(id))+'</span><b>'+bn(top[id])+'</b></div>'}).join(""):'<div class="mu">এখনো কিছু নেই</div>')+'</div></div>';
+ var rows=D.buys.filter(function(r){
+  if(rf.s!=="all"&&r.status!==rf.s)return false;
+  if(rf.q){var hay=(pname(r.user_id)+" "+r.bkash+" "+r.trx).toLowerCase();if(hay.indexOf(rf.q)<0)return false}
+  return true;
+ });
+ var shown=rows.slice(0,rf.n);
+ var so=[["all","সব অবস্থা"],["pending","অপেক্ষমাণ"],["approved","অনুমোদিত"],["rejected","বাতিল"]].map(function(x){return '<option value="'+x[0]+'"'+(rf.s===x[0]?' selected':'')+'>'+x[1]+'</option>'}).join("");
+ h+='<div class="card"><h2>ক্রেডিট রিকোয়েস্ট ('+bn(rows.length)+')</h2><div class="flt"><select id="rs" onchange="setRf()">'+so+'</select><input id="rq" placeholder="নাম, নাম্বার বা TrxID খুঁজুন" value="'+esc(rf.q)+'" onchange="setRf()"></div>'+msgHtml()+
+ '<div class="rw hd"><div>কাস্টমার</div><div>নাম্বার</div><div>পরিমাণ</div><div>অবস্থা</div><div>পিন</div></div>'+
+ (shown.length?shown.map(function(r){
+  var pc;
+  if(r.status==="pending")pc='<input id="p'+r.id+'" inputmode="numeric" maxlength="4" placeholder="৪ সংখ্যা"><button class="sm" onclick="approveBuy('+r.id+')">অনুমোদন</button><button class="sm no" onclick="rejectBuy('+r.id+')">বাতিল</button>';
+  else if(r.status==="approved")pc='<input id="p'+r.id+'" inputmode="numeric" maxlength="4" value="'+esc(r.pin||"")+'"><button class="sm ghost" style="margin:0" onclick="changePin('+r.id+')">পিন সেট</button>';
+  else pc='<span class="mu">-</span>';
+  return '<div class="rw"><div><span class="lb">কাস্টমার</span><b>'+esc(pname(r.user_id))+'</b><div class="mu">'+dt(r.created_at)+'</div></div><div><span class="lb">নাম্বার</span>'+esc(r.bkash)+'<div class="mu">TrxID: '+esc(r.trx)+'</div></div><div><span class="lb">পরিমাণ</span><b>'+bn(r.amount)+'</b></div><div>'+pill(r.status)+'</div><div class="pn">'+pc+'</div></div>';
+ }).join(""):'<div class="mu" style="padding:12px 0">কোনো রিকোয়েস্ট নেই</div>')+
+ (rows.length>rf.n?'<button class="ghost" onclick="moreRf()">আরও দেখুন</button>':'')+
+ '<div class="hint">বিকাশে TrxID ও টাকা মিলিয়ে, পিনের ঘরে ৪ সংখ্যা বসিয়ে "অনুমোদন" চাপুন। কাস্টমার নিজের অ্যাপে পিন দেখবে।</div></div>';
+ return h;
+}
+function pinLine(r){
+ if(r.status!=="approved"||!r.pin)return "";
+ return '<div style="margin-top:6px;font-weight:600">'+bd(r.bkash.slice(0,3))+'******** = <span style="color:var(--pr)">'+bd(r.pin)+'</span> পিন</div>';
+}
+function buyItem(r,admin){
+ return '<div class="it"><div>'+(admin?esc(pname(r.user_id))+'<br>':'')+'<b>'+bn(r.amount)+' ক্রেডিট</b><div class="mu">TrxID: '+esc(r.trx)+(admin?' · বিকাশ: '+esc(r.bkash):'')+'<br>'+dt(r.created_at)+'</div>'+pinLine(r)+'</div>'+pill(r.status)+'</div>';
+}
+function sendItem(s,admin){
+ return '<div class="it"><div>'+(admin?esc(pname(s.user_id))+'<br>':'')+'<b>'+esc(s.to_number)+' → '+bn(s.amount)+' টাকা</b><div class="mu">'+dt(s.created_at)+'</div></div>'+pill(s.status,true)+'</div>';
+}
+
+function hisab(){
+ var lim=hf.d==="today"?new Date().setHours(0,0,0,0):hf.d==="7"?Date.now()-7*864e5:0;
+ var rows=[];
+ D.buys.forEach(function(r){if(r.status==="approved")rows.push({t:new Date(r.created_at).getTime(),uid:r.user_id,k:"কেনা",amt:r.amount,note:"TrxID: "+r.trx})});
+ (D.adj||[]).forEach(function(a){rows.push({t:new Date(a.created_at).getTime(),uid:a.user_id,k:(a.amount>0?"যোগ":"বিয়োগ"),amt:Math.abs(a.amount),note:a.note||"অ্যাডমিন",a:a.amount>0?1:-1})});
+ D.sends.forEach(function(s){if(s.status==="approved")rows.push({t:new Date(s.created_at).getTime(),uid:s.user_id,k:"পাঠানো",amt:s.amount,note:s.to_number})});
+ rows=rows.filter(function(x){return x.t>=lim&&(!hf.u||x.uid===hf.u)}).sort(function(a,b){return b.t-a.t});
+ var buy=0,snt=0;rows.forEach(function(x){if(x.k==="কেনা")buy+=x.amt;else if(!x.a)snt+=x.amt});
+ var cs=D.profiles.filter(function(p){return !p.is_admin});
+ var uo='<option value="">সব কাস্টমার</option>'+cs.map(function(p){return '<option value="'+p.id+'"'+(hf.u===p.id?' selected':'')+'>'+esc(pname(p.id))+'</option>'}).join("");
+ var dl=[["today","আজ"],["7","বিগত ৭ দিন"],["all","সব সময়"]];
+ var dopt=dl.map(function(x){return '<option value="'+x[0]+'"'+(hf.d===x[0]?' selected':'')+'>'+x[1]+'</option>'}).join("");
+ var h='<div class="card"><h2>হিসাব</h2><div class="two"><select id="fu" onchange="setF()">'+uo+'</select><select id="fd" onchange="setF()">'+dopt+'</select></div>'+
+ '<div class="two" style="margin-top:12px"><div class="bal" style="flex:1;margin:0;padding:12px"><span style="font-size:13px">মোট কেনা</span><b style="font-size:24px">'+bn(buy)+'</b></div><div class="bal" style="flex:1;margin:0;padding:12px;background:var(--wa)"><span style="font-size:13px">মোট পাঠানো</span><b style="font-size:24px">'+bn(snt)+'</b></div></div></div>';
+ if(!hf.u){
+  h+='<div class="card"><h2>কাস্টমার অনুযায়ী</h2>'+cs.map(function(p){
+   var b=0,s=0;rows.forEach(function(x){if(x.uid===p.id){if(x.k==="কেনা")b+=x.amt;else if(!x.a)s+=x.amt}});
+   return '<div class="it"><div><b>'+esc(pname(p.id))+'</b>'+(p.blocked?' <span class="pill r">বন্ধ</span>':'')+'<div class="mu">কেনা '+bn(b)+' · পাঠানো '+bn(s)+'</div></div><div style="text-align:right"><span class="mu">বাকি</span><br><b>'+bn(p.balance)+'</b></div></div>';
+  }).join("")+'</div>';
+ }
+ h+='<div class="card"><h2>লেনদেনের তালিকা</h2>'+(rows.length?rows.map(function(x){
+  var inn=x.a?x.a>0:x.k==="কেনা";
+  return '<div class="it"><div><b>'+esc(pname(x.uid))+'</b><div class="mu">'+x.k+' · '+esc(x.note)+'<br>'+dt(x.t)+'</div></div><b style="color:var(--'+(inn?'ok':'er')+')">'+(inn?'+':'−')+bn(x.amt)+'</b></div>';
+ }).join(""):'<div class="mu">এই সময়ে কোনো লেনদেন নেই</div>')+'</div>';
+ return h;
+}
+
+function render(){app.className="wrap"+(me&&me.is_admin?" wide":"");
+ if(!me){
+  app.innerHTML='<h1>ক্রেডিট অ্যাপ</h1>'+
+  '<div class="card" style="margin-top:14px"><h2>লগইন</h2><label>আইডি</label><input id="id" autocapitalize="characters" autocomplete="username" placeholder="যেমন C001">'+
+  '<label>পাসওয়ার্ড</label><input id="pw" type="password" autocomplete="current-password">'+
+  '<button onclick="login()">লগইন</button>'+msgHtml()+'</div>';
+  return;
+ }
+ var h;
+ if(me.is_admin){
+  var pb=D.buys.filter(function(r){return r.status==="pending"}).length;
+  var ps=D.sends.filter(function(r){return r.status==="pending"}).length;
+  h='<div class="top"><h1>অ্যাডমিন প্যানেল</h1><div class="two"><button class="ghost" onclick="load()">রিফ্রেশ</button><button class="ghost" onclick="logout()">লগআউট</button></div></div>'+
+  tabs([["reqs","ক্রেডিট"+(pb?" ("+bn(pb)+")":"")],["sreq","সেন্ড"+(ps?" ("+bn(ps)+")":"")],["hisab","হিসাব"],["cust","কাস্টমার"]]);
+  if(tab==="reqs"){h+=dash();}else if(tab==="reqs_old"){
+   var pl=D.buys.filter(function(r){return r.status==="pending"});
+   var al=D.buys.filter(function(r){return r.status==="approved"}).slice(0,15);
+   h+='<div class="card"><h2>অপেক্ষমাণ ক্রেডিট রিকোয়েস্ট</h2>'+(pl.length?pl.map(function(r){
+    return '<div class="it" style="display:block"><b>'+esc(pname(r.user_id))+' · '+bn(r.amount)+' ক্রেডিট</b><div class="mu">TrxID: '+esc(r.trx)+' · বিকাশ: '+esc(r.bkash)+'<br>'+dt(r.created_at)+'</div>'+
+    '<div class="acts"><input id="p'+r.id+'" inputmode="numeric" maxlength="4" value="'+rnd()+'"><button class="sm" onclick="approveBuy('+r.id+')">অনুমোদন</button><button class="sm no" onclick="rejectBuy('+r.id+')">বাতিল</button></div></div>';
+   }).join(""):'<div class="mu">কোনো অপেক্ষমাণ রিকোয়েস্ট নেই</div>')+msgHtml()+
+   '<div class="hint">বিকাশে TrxID ও টাকা মিলিয়ে তারপর অনুমোদন দিন। ঘরের ৪ সংখ্যাটা কাস্টমারের পিন, সে নিজের অ্যাপে দেখবে।</div></div>'+
+   '<div class="card"><h2>অনুমোদিত (পিন বদলান)</h2>'+(al.length?al.map(function(r){
+    return '<div class="it" style="display:block"><b>'+esc(pname(r.user_id))+' · '+bn(r.amount)+'</b><div class="mu">'+dt(r.created_at)+'</div>'+
+    '<div class="acts"><input id="p'+r.id+'" inputmode="numeric" maxlength="4" value="'+esc(r.pin||"")+'"><button class="sm ghost" style="margin:0" onclick="changePin('+r.id+')">পিন সেট</button></div></div>';
+   }).join(""):'<div class="mu">কিছু নেই</div>')+'</div>';
+  }else if(tab==="sreq"){
+   var sp=D.sends.filter(function(r){return r.status==="pending"});
+   var sd=D.sends.filter(function(r){return r.status!=="pending"}).slice(0,20);
+   h+='<div class="card"><h2>অপেক্ষমাণ সেন্ড রিকোয়েস্ট</h2>'+(sp.length?sp.map(function(s){
+    var p=D.profiles.filter(function(x){return x.id===s.user_id})[0];
+    return '<div class="it" style="display:block"><b>'+esc(s.to_number)+' → '+bn(s.amount)+' টাকা</b><div class="mu">কাস্টমার: '+esc(pname(s.user_id))+' · ক্রেডিট: '+bn(p?p.balance:0)+'<br>'+dt(s.created_at)+'</div>'+
+    '<div class="acts"><button class="sm" onclick="confirmSend('+s.id+')">কনফার্ম</button><button class="sm no" onclick="rejectSend('+s.id+')">বাতিল</button></div></div>';
+   }).join(""):'<div class="mu">কোনো অপেক্ষমাণ রিকোয়েস্ট নেই</div>')+msgHtml()+
+   '<div class="hint">আগে বিকাশে বাস্তবে টাকা পাঠান, তারপর "কনফার্ম" চাপুন। তখন কাস্টমারের ক্রেডিট থেকে ওই পরিমাণ মাইনাস হবে।</div></div>'+
+   '<div class="card"><h2>আগের রিকোয়েস্ট</h2>'+(sd.length?sd.map(function(s){return sendItem(s,true)}).join(""):'<div class="mu">কিছু নেই</div>')+'</div>';
+  }else if(tab==="hisab"){
+   h+=hisab();
+  }else{
+   var cs=D.profiles.filter(function(p){return !p.is_admin});
+   h+='<div class="card"><h2>কাস্টমার তালিকা</h2>'+(cs.length?cs.map(function(p){
+    return '<div class="it" style="display:block"><b>'+esc(p.cust_id)+' · '+esc(p.name)+'</b>'+(p.blocked?' <span class="pill r">বন্ধ</span>':'')+'<div class="mu">ক্রেডিট: '+bn(p.balance)+'</div>'+
+    '<div class="acts"><input style="width:auto;flex:1" id="n'+p.id+'" placeholder="নাম বদলান" value="'+esc(p.name===p.cust_id?"":p.name)+'"><button class="sm ghost" style="margin:0" onclick="rename(\''+p.id+'\')">সেভ</button></div>'+
+    '<div class="acts"><input id="a'+p.id+'" type="number" inputmode="numeric" min="1" placeholder="পরিমাণ"><input style="flex:1;width:auto" id="t'+p.id+'" placeholder="নোট (ঐচ্ছিক)"></div><div class="acts"><button class="sm" style="margin:0" onclick="adjust(\''+p.id+'\',1)">+ যোগ</button><button class="sm no" style="margin:0" onclick="adjust(\''+p.id+'\',-1)">− বিয়োগ</button></div><div class="acts"><button class="sm ghost" style="margin:0" onclick="toggleBlock(\''+p.id+'\','+(!p.blocked)+')">'+(p.blocked?"চালু করুন":"বন্ধ করুন")+'</button></div></div>';
+   }).join(""):'<div class="mu">এখনো কোনো কাস্টমার নেই। Supabase-এর Authentication → Users থেকে যোগ করুন।</div>')+msgHtml()+'</div>';
+  }
+ }else{
+  h='<div class="top"><div><h1>স্বাগতম, '+esc(me.name)+'</h1><div class="mu">আইডি: '+esc(me.cust_id)+'</div></div><button class="ghost" onclick="logout()">লগআউট</button></div>'+
+  tabs([["home","হোম"],["send","টাকা পাঠান"],["buy","ক্রেডিট কিনুন"],["hist","ইতিহাস"]]);
+  if(tab==="home"){
+   var pc=D.buys.filter(function(r){return r.status==="pending"}).length;
+   h+='<div class="bal"><span>আপনার ক্রেডিট ব্যালেন্স</span><b>'+bn(me.balance)+'</b></div>'+
+   (pc?'<div class="card"><span class="pill p">অপেক্ষমাণ</span> আপনার '+bn(pc)+'টি ক্রেডিট রিকোয়েস্ট যাচাই হচ্ছে</div>':'')+
+   '<button onclick="go(\'buy\')">ক্রেডিট কিনুন</button><button class="ghost" onclick="load()">রিফ্রেশ</button>';
+  }else if(tab==="buy"){
+   h+='<div class="card"><h2>ক্রেডিট কিনুন</h2><div class="mu" style="margin-bottom:8px">১. এই নাম্বারে বিকাশ (Send Money) করুন</div>'+
+   '<div class="bk"><span class="mu">বিকাশ পার্সোনাল</span><b>'+esc(OWNER_BKASH)+'</b></div>'+
+   '<div class="mu" style="margin-top:12px">২. টাকা পাঠানো হলে নিচের ফর্ম পূরণ করুন</div>'+
+   '<label>কত টাকার ক্রেডিট</label><input id="amt" type="number" inputmode="numeric" min="1">'+
+   '<label>আপনার বিকাশ নাম্বার (যেটা থেকে পাঠিয়েছেন)</label><input id="bk" inputmode="numeric" maxlength="11" placeholder="01XXXXXXXXX">'+
+   '<label>TrxID</label><input id="trx" autocapitalize="characters" placeholder="যেমন AB12CD34EF">'+
+   '<button onclick="buy()">রিকোয়েস্ট পাঠান</button>'+msgHtml()+'</div>';
+  }else if(tab==="send"){
+   var ms=D.sends;
+   h+='<div class="card"><h2>টাকা পাঠানোর রিকোয়েস্ট</h2><div class="mu">কনফার্ম হলে আপনার ক্রেডিট থেকে সেই পরিমাণ কাটা হবে। বর্তমান ক্রেডিট: <b>'+bn(me.balance)+'</b></div>'+
+   '<label>যে নাম্বারে টাকা যাবে</label><input id="sto" inputmode="numeric" maxlength="11" placeholder="01XXXXXXXXX">'+
+   '<label>টাকার পরিমাণ</label><input id="samt" type="number" inputmode="numeric" min="1">'+
+   '<label>আপনার পিন</label><input id="spin" type="password" inputmode="numeric" maxlength="4">'+
+   '<button onclick="sendReq()">রিকোয়েস্ট পাঠান</button>'+msgHtml()+'</div>'+
+   '<div class="card"><h2>আমার রিকোয়েস্ট</h2>'+(ms.length?ms.map(function(s){return sendItem(s,false)}).join(""):'<div class="mu">এখনো কোনো রিকোয়েস্ট নেই</div>')+'</div>';
+  }else{
+   h+='<div class="card"><h2>ক্রেডিট কেনার ইতিহাস</h2>'+msgHtml()+adjItems()+(D.buys.length?D.buys.map(function(r){return buyItem(r,false)}).join(""):'<div class="mu">এখনো কোনো রিকোয়েস্ট নেই</div>')+'</div>';
+  }
+ }
+ app.innerHTML=h;
+}
+init();
+</script>
+</body>
+</html>
